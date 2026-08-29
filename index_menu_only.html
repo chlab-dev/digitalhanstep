@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#172033">
+<title>디지털한걸음 AI 메뉴 도우미</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#f5f7fa;color:#172033;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}
+header{position:sticky;top:0;z-index:10;background:#172033;color:#fff;padding:15px 16px}
+header b{font-size:20px} header small{display:block;color:#cbd5e1;font-size:11px;margin-top:3px}
+main{max-width:760px;margin:auto;padding:14px 13px 60px}
+.card{background:#fff;border:1px solid #dce3ea;border-radius:18px;padding:16px;margin-bottom:14px}
+h1{font-size:26px;line-height:1.3;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 12px}
+p{color:#64748b;line-height:1.55}
+.badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:5px 8px;border-radius:999px;font-size:11px;font-weight:850;margin-bottom:8px}
+button,label.action{appearance:none;-webkit-appearance:none;border:0;border-radius:13px;width:100%;min-height:52px;padding:12px 13px;font-size:16px;font-weight:850;display:flex;align-items:center;justify-content:center;text-align:center;touch-action:manipulation;cursor:pointer}
+.primary{background:#172033;color:#fff}.secondary{background:#fff;color:#172033;border:1px solid #cbd5e1}.green{background:#166534;color:#fff}
+.stack{display:grid;gap:9px;margin-top:10px}
+.preview{background:#111827;color:#fff;border-radius:16px;min-height:245px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.preview img{display:none;width:100%;max-height:440px;object-fit:contain;background:#111827}
+.placeholder{padding:26px}.placeholder .icon{font-size:52px}
+.overlay{position:absolute;left:9px;right:9px;bottom:9px;background:rgba(15,23,42,.9);padding:9px 10px;border-radius:11px;font-size:12px;text-align:left;line-height:1.45}
+#cameraInput{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.hidden{display:none!important}
+.result{background:#ecfdf3;border:1px solid #86efac;color:#14532d;border-radius:14px;padding:13px;line-height:1.55}
+.error{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;padding:13px;line-height:1.55}
+.progress{height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;width:0;background:#166534;transition:width .2s}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.chip{width:auto;min-height:40px;padding:8px 11px;border:1px solid #cbd5e1;background:#fff;color:#172033;border-radius:999px;font-size:13px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quick button{min-height:48px;font-size:13px;border:1px solid #cbd5e1;background:#fff;color:#172033}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-height:330px;overflow:auto}
+.msg{padding:11px 13px;border-radius:14px;line-height:1.5;font-size:15px;max-width:91%}
+.ai{align-self:flex-start;background:#eff6ff;border:1px solid #bfdbfe}.user{align-self:flex-end;background:#172033;color:#fff}
+.inputrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+input[type=text]{width:100%;min-height:50px;border:1px solid #cbd5e1;border-radius:13px;padding:12px;font-size:16px}
+.inputrow button{width:auto;min-width:72px}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.menu{position:relative;border:2px solid #d7dee6;border-radius:14px;background:#fff;padding:12px;min-height:104px}
+.menu.recommended{border:4px solid #22c55e;background:#f0fdf4;padding:10px}
+.menu b{display:block;padding-right:52px;line-height:1.35}
+.menu .meta{display:block;color:#64748b;font-size:11px;margin-top:6px;line-height:1.4}
+.where{position:absolute;right:6px;top:6px;background:#fff7ed;color:#9a3412;padding:3px 5px;border-radius:7px;font-size:9px;font-weight:800}
+.guide{background:#ecfdf3;border:1px solid #86efac;color:#14532d;border-radius:14px;padding:13px;line-height:1.55;margin-top:10px}
+.note{background:#f8fafc;border:1px solid #dce3ea;border-radius:13px;padding:11px 12px;color:#64748b;font-size:12px;line-height:1.55;margin-top:10px}
+@media(max-width:370px){.quick,.menu-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <b>디지털한걸음</b>
+  <small>사진에서 읽힌 메뉴만 추천하는 버전</small>
+</header>
+
+<main>
+<section class="card">
+  <span class="badge">메뉴판 기반 추천</span>
+  <h1>사진에 있는 메뉴만<br>AI 추천 후보로 사용</h1>
+  <p>메뉴판 사진을 문자 인식한 뒤, 실제로 읽힌 메뉴만 목록에 넣습니다. 사진에서 읽히지 않은 메뉴는 추천하지 않습니다.</p>
+</section>
+
+<section class="card">
+  <h2>1. 메뉴판 촬영</h2>
+  <div class="preview">
+    <div id="placeholder" class="placeholder">
+      <div class="icon">📷</div>
+      <b>메뉴판 전체가 보이게 촬영해주세요</b>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:5px">글자가 최대한 크고 선명하게 나오면 좋아요.</div>
+    </div>
+    <img id="photoPreview" alt="촬영한 메뉴판">
+    <div id="overlay" class="overlay">현재 상태: 촬영 전</div>
+  </div>
+
+  <input id="cameraInput" type="file" accept="image/*" capture="environment">
+  <div class="stack">
+    <label class="action primary" for="cameraInput">📷 메뉴판 촬영하기</label>
+    <button type="button" id="analyzeBtn" class="green hidden">사진에서 메뉴 읽기</button>
+  </div>
+  <div class="note">처음 분석할 때 OCR 모듈을 인터넷에서 불러와서 시간이 조금 걸릴 수 있습니다. 메뉴판 글자가 너무 작으면 가까이서 다시 찍어주세요.</div>
+</section>
+
+<section id="progressCard" class="card hidden">
+  <h2>2. 메뉴판 읽는 중</h2>
+  <div id="progressText">OCR 준비 중...</div>
+  <div class="progress"><div id="progressBar"></div></div>
+</section>
+
+<section id="detectedCard" class="card hidden">
+  <h2>3. 사진에서 읽힌 메뉴</h2>
+  <div id="detectMessage" class="result"></div>
+  <div id="detectedChips" class="chips"></div>
+  <div class="note">여기에 나온 메뉴만 추천에 사용합니다. 잘못 읽힌 메뉴가 있으면 눌러서 제외할 수 있습니다.</div>
+</section>
+
+<section id="aiCard" class="card hidden">
+  <h2>4. 원하는 메뉴 말하기</h2>
+  <div id="chat" class="chat" aria-live="polite">
+    <div class="msg ai"><b>🔊 AI</b><br>사진에서 읽은 메뉴 안에서만 추천할게요. 어떤 메뉴를 찾으세요?</div>
+  </div>
+
+  <div class="quick">
+    <button type="button" data-type="fresh">상큼하고 시원한 거</button>
+    <button type="button" data-type="coffee">덜 단 커피</button>
+    <button type="button" data-type="matcha">녹차/말차 들어간 거</button>
+    <button type="button" data-type="decaf">카페인 없는 거</button>
+    <button type="button" data-type="season">신메뉴 있어?</button>
+    <button type="button" data-type="where">그거 어디 있어?</button>
+  </div>
+
+  <div class="stack">
+    <button type="button" id="micBtn" class="green">🎙️ 음성으로 말하기</button>
+  </div>
+
+  <div class="inputrow">
+    <input id="textInput" type="text" autocomplete="off" placeholder="예: 상큼하고 차가운 거 먹고 싶어">
+    <button type="button" id="sendBtn" class="primary">보내기</button>
+  </div>
+</section>
+
+<section id="menuCard" class="card hidden">
+  <h2>5. 추천 결과</h2>
+  <div id="menuGrid" class="menu-grid"></div>
+  <div id="guide" class="guide"><b>AI 조작 안내</b><br>조건을 말하면 사진에서 읽힌 메뉴 중 하나를 추천합니다.</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $=id=>document.getElementById(id);
+
+  let imageUrl=null;
+  let detected=[];
+  let excluded=new Set();
+  let lastRecommended=null;
+  let recognition=null;
+  let listening=false;
+
+  function cleanText(s){
+    return String(s||"")
+      .replace(/[₩$€¥]/g," ")
+      .replace(/\b\d{1,3}(?:[,\.]\d{3})+\b/g," ")
+      .replace(/\b\d{3,6}\b/g," ")
+      .replace(/\s{2,}/g," ")
+      .trim();
+  }
+
+  function looksLikeMenuName(s){
+    if(!s || s.length<2 || s.length>34) return false;
+    if(/^[\d\s.,:%\-+]+$/.test(s)) return false;
+    const bad=["메뉴","MENU","HOT","ICE","ICED","가격","SIZE","TAKE OUT","매장","주문","결제","추천","커피","COFFEE","BEVERAGE"];
+    if(bad.includes(s.toUpperCase())) return false;
+    return /[가-힣A-Za-z]/.test(s);
+  }
+
+  function inferTags(name){
+    const n=name.toLowerCase();
+    const tags=[];
+    if(/아메리카노|americano|콜드브루|cold brew|커피|coffee|에스프레소|espresso/.test(n)) tags.push("coffee");
+    if(/라테|라떼|latte|카푸치노|cappuccino/.test(n)) tags.push("latte");
+    if(/스무디|smoothie|프라페|frappe|블렌디드|blended/.test(n)) tags.push("smoothie");
+    if(/티|tea|차|유자|레몬|복숭아|자몽/.test(n)) tags.push("tea");
+    if(/말차|matcha|녹차|green tea/.test(n)) tags.push("matcha");
+    if(/딸기|strawberry|망고|mango|청포도|grape|복숭아|peach|레몬|lemon|자몽|grapefruit|베리|berry|오렌지|orange|과일/.test(n)) tags.push("fruit","fresh");
+    if(/아이스|ice|iced|콜드|cold|스무디|smoothie|에이드|ade/.test(n)) tags.push("ice");
+    if(/디카페인|decaf|카페인\s*프리|caffeine free/.test(n)) tags.push("decaf");
+    if(/new|신메뉴|시즌|season|summer|winter|spring|autumn|가을|겨울|여름|봄/.test(n)) tags.push("season");
+    if(/바닐라|vanilla|카라멜|caramel|모카|mocha|초코|choco|크림|cream|연유|condensed/.test(n)) tags.push("sweet");
+    if(/아메리카노|americano|콜드브루|cold brew|디카페인/.test(n)) tags.push("lesssweet");
+    return [...new Set(tags)];
+  }
+
+  function positionFromBox(bbox,w,h){
+    if(!bbox || !w || !h) return "위치 확인 필요";
+    const cx=(bbox.x0+bbox.x1)/2, cy=(bbox.y0+bbox.y1)/2;
+    const horiz=cx<w/3?"왼쪽":(cx>2*w/3?"오른쪽":"가운데");
+    const vert=cy<h/3?"위":(cy>2*h/3?"아래":"가운데");
+    if(vert==="가운데" && horiz==="가운데") return "화면 가운데";
+    if(vert==="가운데") return "화면 "+horiz+"쪽";
+    if(horiz==="가운데") return "화면 "+vert+"쪽";
+    return "화면 "+horiz+" "+vert;
+  }
+
+  function dedupe(items){
+    const out=[];
+    for(const item of items){
+      const key=item.name.toLowerCase().replace(/\s/g,"");
+      if(!out.some(x=>x.name.toLowerCase().replace(/\s/g,"")===key)) out.push(item);
+    }
+    return out;
+  }
+
+  function renderDetected(){
+    const active=detected.filter(x=>!excluded.has(x.id));
+    $("detectedChips").innerHTML="";
+    active.forEach(item=>{
+      const b=document.createElement("button");
+      b.type="button";
+      b.className="chip";
+      b.textContent=item.name+" ×";
+      b.title="추천 후보에서 제외";
+      b.addEventListener("click",()=>{
+        excluded.add(item.id);
+        renderDetected();
+        renderMenuGrid();
+      });
+      $("detectedChips").appendChild(b);
+    });
+    $("detectMessage").innerHTML=active.length
+      ? "<b>"+active.length+"개 메뉴를 사진에서 읽었습니다.</b><br>이 목록 안에서만 추천합니다."
+      : "<b>추천할 메뉴가 없습니다.</b><br>메뉴판을 더 가까이서 다시 촬영해주세요.";
+  }
+
+  function renderMenuGrid(recId=null){
+    const active=detected.filter(x=>!excluded.has(x.id));
+    $("menuGrid").innerHTML="";
+    active.slice(0,20).forEach(item=>{
+      const d=document.createElement("div");
+      d.className="menu"+(item.id===recId?" recommended":"");
+      d.innerHTML='<span class="where">'+item.position+'</span><b>'+escapeHtml(item.name)+'</b><span class="meta">사진에서 인식됨</span>';
+      $("menuGrid").appendChild(d);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+  }
+
+  $("cameraInput").addEventListener("change",function(){
+    const f=this.files&&this.files[0]; if(!f)return;
+    if(imageUrl)URL.revokeObjectURL(imageUrl);
+    imageUrl=URL.createObjectURL(f);
+    const img=$("photoPreview");
+    img.onload=()=>{
+      $("placeholder").classList.add("hidden");
+      img.style.display="block";
+      $("overlay").innerHTML="<b>촬영 완료</b><br>이 사진에 보이는 메뉴만 읽습니다.";
+      $("analyzeBtn").classList.remove("hidden");
+      ["progressCard","detectedCard","aiCard","menuCard"].forEach(id=>$(id).classList.add("hidden"));
+    };
+    img.src=imageUrl;
+  });
+
+  $("analyzeBtn").addEventListener("click",async function(){
+    if(!imageUrl) return;
+    if(!window.Tesseract){
+      alert("OCR 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해주세요.");
+      return;
+    }
+
+    detected=[]; excluded.clear(); lastRecommended=null;
+    $("progressCard").classList.remove("hidden");
+    $("progressText").textContent="문자 인식 준비 중...";
+    $("progressBar").style.width="3%";
+    $("progressCard").scrollIntoView({behavior:"smooth",block:"start"});
+
+    try{
+      const result=await Tesseract.recognize(
+        imageUrl,
+        "kor+eng",
+        {logger:m=>{
+          if(typeof m.progress==="number"){
+            const pct=Math.max(3,Math.round(m.progress*100));
+            $("progressBar").style.width=pct+"%";
+            $("progressText").textContent=(m.status||"분석 중")+" · "+pct+"%";
+          }
+        }}
+      );
+
+      const data=result.data||{};
+      const w=data.imageWidth || $("photoPreview").naturalWidth;
+      const h=data.imageHeight || $("photoPreview").naturalHeight;
+      let candidates=[];
+
+      const lines=Array.isArray(data.lines)?data.lines:[];
+      lines.forEach((line,i)=>{
+        const name=cleanText(line.text);
+        if(looksLikeMenuName(name)){
+          candidates.push({
+            id:"line-"+i,
+            name,
+            tags:inferTags(name),
+            bbox:line.bbox,
+            position:positionFromBox(line.bbox,w,h)
+          });
+        }
+      });
+
+      // If line extraction is weak, use OCR words as a conservative fallback.
+      if(candidates.length<2 && Array.isArray(data.words)){
+        data.words.forEach((word,i)=>{
+          const name=cleanText(word.text);
+          if(looksLikeMenuName(name) && name.length>=2){
+            candidates.push({
+              id:"word-"+i,
+              name,
+              tags:inferTags(name),
+              bbox:word.bbox,
+              position:positionFromBox(word.bbox,w,h)
+            });
+          }
+        });
+      }
+
+      detected=dedupe(candidates).slice(0,30);
+      $("progressBar").style.width="100%";
+      $("progressText").textContent="분석 완료";
+      $("detectedCard").classList.remove("hidden");
+      renderDetected();
+
+      if(detected.length){
+        $("aiCard").classList.remove("hidden");
+        $("menuCard").classList.remove("hidden");
+        renderMenuGrid();
+        $("detectedCard").scrollIntoView({behavior:"smooth",block:"start"});
+        speak("사진에서 읽힌 메뉴만 사용해서 추천할게요. 어떤 메뉴를 찾으세요?");
+      }else{
+        $("detectedCard").scrollIntoView({behavior:"smooth",block:"start"});
+      }
+    }catch(err){
+      console.error(err);
+      $("progressText").textContent="분석 실패";
+      $("progressBar").style.width="0%";
+      $("detectedCard").classList.remove("hidden");
+      $("detectMessage").className="error";
+      $("detectMessage").innerHTML="<b>메뉴를 읽지 못했습니다.</b><br>메뉴판을 더 가까이서, 흔들리지 않게 다시 찍어주세요.";
+      $("detectedChips").innerHTML="";
+    }
+  });
+
+  function addMsg(role,text){
+    const d=document.createElement("div");
+    d.className="msg "+role;
+    if(role==="ai"){
+      const b=document.createElement("b"); b.textContent="🔊 AI";
+      d.appendChild(b); d.appendChild(document.createElement("br"));
+    }
+    d.appendChild(document.createTextNode(text));
+    $("chat").appendChild(d); $("chat").scrollTop=$("chat").scrollHeight;
+  }
+
+  function speak(text){
+    if(!("speechSynthesis" in window))return;
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang="ko-KR";u.rate=.92;speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  function activeMenus(){
+    return detected.filter(x=>!excluded.has(x.id));
+  }
+
+  function scoreMenu(item,type,raw){
+    let s=0;
+    const name=item.name.toLowerCase();
+    const tags=item.tags||[];
+    const q=(raw||"").toLowerCase();
+
+    if(type==="fresh"){
+      if(tags.includes("fresh"))s+=5;
+      if(tags.includes("fruit"))s+=4;
+      if(tags.includes("smoothie"))s+=3;
+      if(tags.includes("ice"))s+=2;
+    }else if(type==="coffee"){
+      if(tags.includes("coffee"))s+=5;
+      if(tags.includes("lesssweet"))s+=4;
+      if(tags.includes("sweet"))s-=4;
+    }else if(type==="matcha"){
+      if(tags.includes("matcha"))s+=10;
+    }else if(type==="decaf"){
+      if(tags.includes("decaf"))s+=10;
+      if(/유자|레몬|과일|스무디|에이드/.test(name))s+=2;
+    }else if(type==="season"){
+      if(tags.includes("season"))s+=10;
+      if(/new|신메뉴|시즌/.test(name))s+=5;
+    }
+
+    // Direct name matching always wins.
+    for(const token of q.split(/\s+/)){
+      if(token.length>=2 && name.includes(token)) s+=8;
+    }
+    return s;
+  }
+
+  function recommend(type,rawText){
+    const list=activeMenus();
+    if(!list.length){
+      const msg="사진에서 읽힌 메뉴가 없어서 추천할 수 없어요. 메뉴판을 다시 촬영해주세요.";
+      addMsg("ai",msg);speak(msg);return;
+    }
+
+    if(type==="where" && lastRecommended){
+      const item=list.find(x=>x.id===lastRecommended);
+      if(item){
+        const msg=item.name+"은 "+item.position+"에 있어요. 초록색으로 표시된 메뉴를 확인해주세요.";
+        addMsg("user",rawText||"그거 어디 있어?");
+        addMsg("ai",msg);
+        renderMenuGrid(item.id);
+        $("guide").innerHTML="<b>AI 조작 안내</b><br><b>"+escapeHtml(item.name)+"</b>은 "+item.position+"에 있습니다.";
+        speak(msg);
+        $("menuCard").scrollIntoView({behavior:"smooth",block:"start"});
+        return;
+      }
+    }
+
+    const scored=list.map(item=>({item,score:scoreMenu(item,type,rawText)})).sort((a,b)=>b.score-a.score);
+    if(!scored.length || scored[0].score<=0){
+      const msg="사진에서 읽힌 메뉴 중에는 그 조건에 맞는 메뉴를 찾지 못했어요. 다른 조건으로 물어봐주세요.";
+      addMsg("user",rawText||"추천해줘");
+      addMsg("ai",msg);
+      speak(msg);
+      return;
+    }
+
+    const best=scored[0].item;
+    lastRecommended=best.id;
+    let reason="사진에서 읽힌 메뉴 중 조건에 가장 가까워서";
+    if(type==="fresh")reason="과일·시원한 메뉴로 인식돼서";
+    if(type==="coffee")reason="커피 메뉴 중 비교적 덜 단 이름의 메뉴로 보여서";
+    if(type==="matcha")reason="말차/녹차 메뉴로 인식돼서";
+    if(type==="decaf")reason="디카페인 또는 카페인 없는 메뉴로 인식돼서";
+    if(type==="season")reason="신메뉴/시즌 메뉴로 인식돼서";
+
+    const msg=best.name+"을 추천할게요. "+reason+" 골랐어요. "+best.position+"에 있습니다.";
+    addMsg("user",rawText||"추천해줘");
+    addMsg("ai",msg);
+    renderMenuGrid(best.id);
+    $("guide").innerHTML="<b>AI 조작 안내</b><br><b>"+escapeHtml(best.name)+"</b>은 "+best.position+"에 있습니다. 초록색으로 표시된 메뉴를 확인해주세요.";
+    speak(msg);
+    $("menuCard").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  document.querySelectorAll("[data-type]").forEach(btn=>{
+    btn.addEventListener("click",()=>recommend(btn.dataset.type,btn.textContent.trim()));
+  });
+
+  $("sendBtn").addEventListener("click",()=>{
+    const raw=$("textInput").value.trim(); if(!raw)return;
+    const t=raw.replace(/\s/g,"").toLowerCase();
+    let type="generic";
+    if(t.includes("어디")||t.includes("위치")||t.includes("눌러"))type="where";
+    else if(t.includes("말차")||t.includes("녹차"))type="matcha";
+    else if(t.includes("신메뉴")||t.includes("시즌")||t.includes("계절"))type="season";
+    else if(t.includes("카페인없는")||t.includes("디카페인"))type="decaf";
+    else if(t.includes("상큼")||t.includes("과일")||t.includes("시원"))type="fresh";
+    else if(t.includes("커피")&&(t.includes("덜단")||t.includes("달지")||t.includes("당적")))type="coffee";
+    recommend(type,raw);
+    $("textInput").value="";
+  });
+
+  $("textInput").addEventListener("keydown",e=>{
+    if(e.key==="Enter"){e.preventDefault();$("sendBtn").click();}
+  });
+
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(SR){
+    recognition=new SR();recognition.lang="ko-KR";recognition.interimResults=false;recognition.continuous=false;
+    recognition.onstart=()=>{listening=true;$("micBtn").textContent="🎙️ 듣고 있어요…"};
+    recognition.onend=()=>{listening=false;$("micBtn").textContent="🎙️ 음성으로 말하기"};
+    recognition.onresult=e=>{
+      if(e.results&&e.results[0]&&e.results[0][0]){
+        $("textInput").value=e.results[0][0].transcript;
+        $("sendBtn").click();
+      }
+    };
+    $("micBtn").addEventListener("click",()=>{if(!listening)try{recognition.start()}catch(e){}});
+  }else{
+    $("micBtn").textContent="🎙️ 음성 인식 미지원 · 입력창 사용";
+    $("micBtn").className="secondary";
+    $("micBtn").addEventListener("click",()=>$("textInput").focus());
+  }
+})();
+</script>
+</body>
+</html>
